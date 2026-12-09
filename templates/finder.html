@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Find the right service') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Find the right service'), t('Describe your problem in your own words. We match it to our services.')) }}
+<section class="section"><div class="wrap narrow">
+  <form method="post" class="form">
+    {{ m.guard() }}
+    {{ m.field('need', t('What do you need help with?'), need, required=true, rows=4, help=t('Example: our farmers lose crops to flash floods and we want an early warning system.')) }}
+    {{ m.area_select('area', area) }}
+    <button class="btn">{{ t('Search') }}</button>
+  </form>
+  {% if results is not none %}
+    <h2>{{ t('Suggested services') }}</h2>
+    {% for s in results %}{{ m.service_card(s) }}
+    {% else %}
+      <p>{{ t('No close match.') }} <a href="{{ url_for('proposal') }}">{{ t('Send us the request and a person will read it.') }}</a></p>
+    {% endfor %}
+  {% endif %}
+</div></section>
+{% endblock %}

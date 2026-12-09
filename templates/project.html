@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ L(p, 'title') }}{% endblock %}
+{% block desc %}{{ L(p, 'summary') }}{% endblock %}
+{% block content %}
+{{ m.hero(L(p, 'title'), L(p, 'summary'), choice(PROJECT_TYPES, p.type) ~ ' · ' ~ t('Project')) }}
+<section class="section"><div class="wrap split">
+  <div>
+    <img class="cover" src="{{ cover(p, p.sector) }}" alt="">
+    <div class="prose">{{ L(p, 'body') | md }}</div>
+    {% if updates %}
+    <h2>{{ t('Updates') }}</h2>
+    {% for u in updates %}
+      <article class="update"><p class="meta">{{ u.created_at | nice_date }}</p><h3>{{ L(u, 'title') }}</h3><div class="prose">{{ L(u, 'body') | md }}</div></article>
+    {% endfor %}
+    {% endif %}
+  </div>
+  <aside class="side">
+    <h2>{{ t('At a glance') }}</h2>
+    <dl class="facts">
+      <dt>{{ t('Status') }}</dt><dd><span class="tag {{ p.status }}">{{ choice(PROJECT_STATUS, p.status) }}</span></dd>
+      {% if p.sector %}<dt>{{ t('Sector') }}</dt><dd>{{ area_label(p.sector) }}</dd>{% endif %}
+      {% if p.district %}<dt>{{ t('District') }}</dt><dd>{{ L(p, 'district') }}</dd>{% endif %}
+      {% if p.funder %}<dt>{{ t('Funded by') }}</dt><dd>{{ L(p, 'funder') }}</dd>{% endif %}
+      {% if p.start_date %}<dt>{{ t('Period') }}</dt><dd>{{ p.start_date | nice_date }}{% if p.end_date %} – {{ p.end_date | nice_date }}{% endif %}</dd>{% endif %}
+      {% if p.people_reached %}<dt>{{ t('People reached') }}</dt><dd>{{ p.people_reached | num }}</dd>{% endif %}
+      {% if p.hectares %}<dt>{{ t('Area covered') }}</dt><dd>{{ p.hectares | num }} {{ t('hectares') }}</dd>{% endif %}
+    </dl>
+    {% if p.progress is not none %}
+    <p class="meta">{{ t('Progress') }}: {{ p.progress | num }}%</p>
+    {{ m.progress(p.progress) }}
+    {% endif %}
+  </aside>
+</div></section>
+{% endblock %}

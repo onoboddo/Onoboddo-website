@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker">{{ t('From consultancy to implementation') }}</p>
+      <h1>{{ L(settings, 'tagline') }}</h1>
+      <p class="lead">{{ L(settings, 'intro') }}</p>
+      <p class="actions">
+        <a class="btn" href="{{ url_for('proposal') }}">{{ t('Request a proposal') }}</a>
+        <a class="btn ghost" href="{{ url_for('finder') }}">{{ t('Find the right service') }}</a>
+      </p>
+    </div>
+    <div class="hero-art">
+      <img src="{{ hero_image }}" alt="{{ t('Fields, a river village and a warning tower: the three areas where Onoboddo works') }}" width="800" height="560">
+    </div>
+  </div>
+  <div class="wrap">
+    <ul class="strengths" aria-label="{{ t('Our three strengths') }}">
+      <li><a href="{{ url_for('services') }}#agriculture"><span>{{ '01' | digits }}</span>{{ area_label('agriculture') }}</a></li>
+      <li><a href="{{ url_for('services') }}#technology"><span>{{ '02' | digits }}</span>{{ area_label('technology') }}</a></li>
+      <li><a href="{{ url_for('services') }}#disaster"><span>{{ '03' | digits }}</span>{{ area_label('disaster') }}</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="stats"><div class="wrap stat-grid">
+  <div><strong data-count="{{ stats.projects }}">{{ stats.projects | num }}</strong><span>{{ t('Projects') }}</span></div>
+  <div><strong data-count="{{ stats.districts }}">{{ stats.districts | num }}</strong><span>{{ t('Districts') }}</span></div>
+  <div><strong data-count="{{ stats.people }}">{{ stats.people | num }}</strong><span>{{ t('People reached') }}</span></div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="section-head"><h2>{{ t('Our services') }}</h2><a href="{{ url_for('services') }}">{{ t('View all') }}</a></div>
+  <div class="grid three">{% for s in services %}{{ m.service_card(s) }}{% endfor %}</div>
+</div></section>
+
+<section class="section alt"><div class="wrap">
+  <div class="section-head"><h2>{{ t('Featured projects') }}</h2><a href="{{ url_for('projects') }}">{{ t('View all') }}</a></div>
+  <div class="grid three">{% for p in projects %}{{ m.project_card(p) }}{% endfor %}</div>
+</div></section>
+
+<section class="section"><div class="wrap flow">
+  <h2>{{ t('How we work') }}</h2>
+  <ol class="steps">
+    <li><strong>{{ t('Study') }}</strong><span>{{ t('Assessment, feasibility and research') }}</span></li>
+    <li><strong>{{ t('Design') }}</strong><span>{{ t('Technical design, budget and proposal') }}</span></li>
+    <li><strong>{{ t('Fund') }}</strong><span>{{ t('Own funds, clients, donors and partners') }}</span></li>
+    <li><strong>{{ t('Build') }}</strong><span>{{ t('Implementation and supervision') }}</span></li>
+    <li><strong>{{ t('Learn') }}</strong><span>{{ t('Monitoring, evaluation and publication') }}</span></li>
+  </ol>
+</div></section>
+
+{% if posts %}
+<section class="section alt"><div class="wrap">
+  <div class="section-head"><h2>{{ t('Latest insights') }}</h2><a href="{{ url_for('insights') }}">{{ t('View all') }}</a></div>
+  <div class="grid three">{% for p in posts %}{{ m.post_card(p) }}{% endfor %}</div>
+</div></section>
+{% endif %}
+
+{% if partners %}
+<section class="section"><div class="wrap">
+  <h2>{{ t('Partners and donors') }}</h2>
+  <ul class="partners">{% for p in partners %}<li>{% if p.image_id %}<img src="{{ url_for('media', media_id=p.image_id) }}" alt="">{% endif %}{{ L(p, 'name') }}</li>{% endfor %}</ul>
+</div></section>
+{% endif %}
+
+<section class="cta"><div class="wrap">
+  <h2>{{ t('Have a problem in agriculture, technology or disaster management?') }}</h2>
+  <p><a class="btn light" href="{{ url_for('proposal') }}">{{ t('Request a proposal') }}</a> <a class="btn ghost light" href="{{ url_for('roster') }}">{{ t('Join the expert roster') }}</a></p>
+</div></section>
+{% endblock %}

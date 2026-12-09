@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ L(settings, 'tagline') }}{% endblock %} | {{ t('Onoboddo') }}</title>
+<meta name="description" content="{% block desc %}{{ L(settings, 'intro') }}{% endblock %}">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body class="lang-{{ lang }}">
+<a class="skip" href="#main">{{ t('Skip to content') }}</a>
+{% if settings.sample_notice == '1' %}<div class="sample-bar">{{ t('Sample content: items marked [Sample] are placeholders to replace before launch.') }}</div>{% endif %}
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('home') }}"><span class="mark" aria-hidden="true"></span>{{ t('Onoboddo') }}</a>
+    <div class="lang-toggle" role="group" aria-label="{{ t('Language') }}">
+      <a href="{{ url_for('set_lang', code='en') }}" {% if lang == 'en' %}class="on" aria-current="true"{% endif %} lang="en">EN</a>
+      <a href="{{ url_for('set_lang', code='bn') }}" {% if lang == 'bn' %}class="on" aria-current="true"{% endif %} lang="bn">বাংলা</a>
+    </div>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav">{{ t('Menu') }}</button>
+    <nav id="nav" aria-label="{{ t('Main menu') }}">
+      <a href="{{ url_for('services') }}">{{ t('Services') }}</a>
+      <a href="{{ url_for('projects') }}">{{ t('Projects') }}</a>
+      <a href="{{ url_for('research') }}">{{ t('Research') }}</a>
+      <a href="{{ url_for('funding') }}">{{ t('Funding') }}</a>
+      <a href="{{ url_for('insights') }}">{{ t('Insights') }}</a>
+      <a href="{{ url_for('about') }}">{{ t('About') }}</a>
+      <a href="{{ url_for('contact') }}">{{ t('Contact') }}</a>
+      <span class="nav-end">
+        {% if user %}
+          {% if is_staff %}<a href="{{ url_for('admin.dashboard') }}">{{ t('Admin') }}</a>{% endif %}
+          <a href="{{ url_for('account') }}">{{ t('My account') }}</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">{{ t('Sign in') }}</a>
+        {% endif %}
+        <a class="btn small" href="{{ url_for('proposal') }}">{{ t('Request a proposal') }}</a>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="wrap">{% for cat, msg in messages %}<p class="flash {{ cat }}" role="status">{{ msg }}</p>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="brand light"><span class="mark" aria-hidden="true"></span>{{ t('Onoboddo') }}</p>
+      <p>{{ L(settings, 'tagline') }}</p>
+      <p class="muted">{{ L(settings, 'address') }}</p>
+      <p class="social">
+        {% if settings.facebook %}<a href="{{ settings.facebook }}" rel="noopener noreferrer">Facebook</a>{% endif %}
+        {% if settings.linkedin %}<a href="{{ settings.linkedin }}" rel="noopener noreferrer">LinkedIn</a>{% endif %}
+        {% if settings.youtube %}<a href="{{ settings.youtube }}" rel="noopener noreferrer">YouTube</a>{% endif %}
+      </p>
+    </div>
+    <div>
+      <h3>{{ t('Services') }}</h3>
+      {% for key, label in AREAS %}<a href="{{ url_for('services') }}#{{ key }}">{{ area_label(key) }}</a>{% endfor %}
+    </div>
+    <div>
+      <h3>{{ t('Onoboddo') }}</h3>
+      <a href="{{ url_for('about') }}">{{ t('About') }}</a>
+      <a href="{{ url_for('events') }}">{{ t('Events') }}</a>
+      <a href="{{ url_for('careers') }}">{{ t('Careers') }}</a>
+      <a href="{{ url_for('roster') }}">{{ t('Join the expert roster') }}</a>
+      <a href="{{ url_for('track') }}">{{ t('Track a request') }}</a>
+      <a href="{{ url_for('faq') }}">{{ t('FAQ') }}</a>
+    </div>
+    <div>
+      <h3>{{ t('Contact') }}</h3>
+      {% if settings.phone %}<a href="tel:{{ settings.phone }}">{{ settings.phone | digits }}</a>{% endif %}
+      {% if settings.email %}<a href="mailto:{{ settings.email }}">{{ settings.email }}</a>{% endif %}
+      <form class="subscribe" method="post" action="{{ url_for('subscribe') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label for="sub-email">{{ t('Get our newsletter') }}</label>
+        <div class="row"><input id="sub-email" type="email" name="email" placeholder="you@example.org" required><button class="btn small">{{ t('Subscribe') }}</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <span>&copy; {{ year | digits }} {{ t('Onoboddo') }}</span>
+    <a href="{{ url_for('page', slug='privacy') }}">{{ t('Privacy') }}</a>
+    <a href="{{ url_for('page', slug='terms') }}">{{ t('Terms') }}</a>
+    <a href="{{ url_for('page', slug='safeguarding') }}">{{ t('Safeguarding') }}</a>
+    <a href="{{ url_for('page', slug='complaints') }}">{{ t('Complaints') }}</a>
+  </div>
+</footer>
+
+<button class="chat-open" aria-controls="chat" aria-expanded="false">{{ t('Ask Onoboddo') }}</button>
+<section id="chat" class="chat" hidden aria-label="{{ t('Ask Onoboddo') }}" data-error="{{ t('Sorry, the assistant is not available right now.') }}">
+  <header><strong>{{ t('Ask Onoboddo') }}</strong><button class="chat-close" aria-label="{{ t('Close') }}">&times;</button></header>
+  <div class="chat-log" aria-live="polite">
+    <p class="bot">{{ t('I answer from what is published on this site. Ask about our services, projects or how to work with us.') }}</p>
+  </div>
+  <form class="chat-form">
+    <label class="sr" for="chat-q">{{ t('Type your question') }}</label>
+    <input id="chat-q" maxlength="500" placeholder="{{ t('Type your question') }}" required autocomplete="off">
+    <button class="btn small">{{ t('Send') }}</button>
+  </form>
+  <p class="chat-note">{{ t('AI assistant. Answers may be incomplete; for decisions, contact us.') }}</p>
+</section>
+
+<script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

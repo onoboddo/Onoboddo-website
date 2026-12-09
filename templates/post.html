@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ L(post, 'title') }}{% endblock %}
+{% block desc %}{{ L(post, 'summary') }}{% endblock %}
+{% block content %}
+{{ m.hero(L(post, 'title'), L(post, 'summary'), choice(POST_KINDS, post.kind) ~ ' · ' ~ (post.published_at | nice_date)) }}
+<section class="section"><div class="wrap narrow">
+  <img class="cover" src="{{ cover(post, 'insight') }}" alt="">
+  {% if post.author %}<p class="meta">{{ t('By') }} {{ L(post, 'author') }}</p>{% endif %}
+  <div class="prose">{{ L(post, 'body') | md }}</div>
+  <p class="share">{{ t('Share') }}:
+    <a href="https://wa.me/?text={{ request.url | urlencode }}" rel="noopener noreferrer" target="_blank">WhatsApp</a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url | urlencode }}" rel="noopener noreferrer" target="_blank">Facebook</a>
+    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.url | urlencode }}" rel="noopener noreferrer" target="_blank">LinkedIn</a>
+  </p>
+</div></section>
+{% endblock %}

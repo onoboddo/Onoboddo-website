@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Track a request') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Track a request'), t('Enter the tracking number and the email you used.')) }}
+<section class="section"><div class="wrap narrow">
+  <form method="get" class="form">
+    <div class="two">
+      {{ m.field('no', t('Tracking number'), number, required=true) }}
+      {{ m.field('email', t('Email'), email, type='email', required=true) }}
+    </div>
+    <button class="btn">{{ t('Search') }}</button>
+  </form>
+  {% if row %}
+    <div class="callout">
+      <p class="meta">{{ row.tracking }} · {{ row.created_at | nice_date }}</p>
+      <p class="big">{{ choice(ENQUIRY_STATUS, row.status) }}</p>
+      <ol class="stages">{% for key, label in ENQUIRY_STATUS[:3] %}<li class="{{ 'on' if key == row.status }}">{{ t(label) }}</li>{% endfor %}</ol>
+    </div>
+  {% elif searched %}
+    <p class="flash error">{{ t('No request found for this number and email.') }}</p>
+  {% endif %}
+</div></section>
+{% endblock %}

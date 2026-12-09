@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Research') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Research wing'), t('Studies, publications and data from our work in agriculture, technology and disaster management.')) }}
+<section class="section"><div class="wrap">
+  <form class="filters" method="get">
+    <label>{{ t('Search') }}<input name="q" value="{{ term }}" placeholder="{{ t('Title, author or topic') }}"></label>
+    <label>{{ t('Theme') }}<select name="theme"><option value="">{{ t('All') }}</option>{% for k, v in AREAS %}<option value="{{ k }}" {% if theme == k %}selected{% endif %}>{{ area_label(k) }}</option>{% endfor %}</select></label>
+    <button class="btn small">{{ t('Filter') }}</button>
+  </form>
+  <h2>{{ t('Publications') }}</h2>
+  <ul class="list">
+    {% for p in pubs %}
+    <li><a href="{{ url_for('publication', slug=p.slug) }}"><strong>{{ L(p, 'title') }}</strong></a>
+      <span class="meta">{{ L(p, 'authors') }}{% if p.year %} · {{ p.year | digits }}{% endif %} · {{ choice(PUB_KINDS, p.kind or 'report') }} · {{ area_label(p.theme) }}</span></li>
+    {% else %}<li>{{ t('No publications match.') }}</li>{% endfor %}
+  </ul>
+  <div class="callout">
+    <h2>{{ t('Work with our research wing') }}</h2>
+    <p>{{ t('Universities, institutes and students can propose joint studies, data sharing and internships.') }}</p>
+    <a class="btn ghost" href="{{ url_for('contact') }}">{{ t('Contact') }}</a>
+  </div>
+</div></section>
+{% endblock %}

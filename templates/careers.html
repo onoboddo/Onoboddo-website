@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Careers') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Careers and notices'), t('Jobs, internships, calls for experts and tenders.')) }}
+<section class="section"><div class="wrap">
+  <ul class="list">
+    {% for j in jobs %}
+    <li><a href="{{ url_for('job', slug=j.slug) }}"><strong>{{ L(j, 'title') }}</strong></a>
+      <span class="meta">{{ choice(JOB_KINDS, j.kind or 'job') }}{% if j.deadline %} · {{ t('Deadline') }}: {{ j.deadline | nice_date }}{% if j.deadline < today %} · {{ t('Closed') }}{% endif %}{% endif %}</span></li>
+    {% else %}<li>{{ t('No open positions right now.') }}</li>{% endfor %}
+  </ul>
+  <div class="callout"><h2>{{ t('Join the expert roster') }}</h2>
+    <p>{{ t('Consultants, engineers, researchers and enumerators can register once and be considered for assignments.') }}</p>
+    <a class="btn ghost" href="{{ url_for('roster') }}">{{ t('Join the expert roster') }}</a></div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ L(c, 'title') }}{% endblock %}
+{% block content %}
+{{ m.hero(L(c, 'title'), L(c, 'summary'), t('Campaign')) }}
+<section class="section"><div class="wrap split">
+  <div>
+    <img class="cover" src="{{ cover(c, 'funding') }}" alt="">
+    <div class="prose">{{ L(c, 'body') | md }}</div>
+  </div>
+  <aside class="side">
+    {% set pct = ((c.raised_amount or 0) * 100 // c.goal_amount) if c.goal_amount else 0 %}
+    <p class="big">{{ (c.raised_amount or 0) | taka }}</p>
+    <p class="meta">{{ t('raised of {goal} goal', goal=c.goal_amount | taka) }}</p>
+    {{ m.progress(pct) }}
+    <h2>{{ t('Pledge your support') }}</h2>
+    <p class="meta">{{ t('This form records your interest only. No payment is taken on this site yet; we will contact you.') }}</p>
+    <form method="post" class="form">
+      {{ m.guard() }}
+      {{ m.field('name', t('Name'), v.name, required=true) }}
+      {{ m.field('email', t('Email'), v.email, type='email', required=true) }}
+      {{ m.field('phone', t('Phone'), v.phone) }}
+      {{ m.field('amount', t('Amount you may give (Tk)'), v.amount, type='number') }}
+      {{ m.field('message', t('Message'), v.message, rows=3) }}
+      <button class="btn">{{ t('Submit') }}</button>
+    </form>
+  </aside>
+</div></section>
+{% endblock %}

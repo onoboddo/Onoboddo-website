@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Request a proposal') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Request a proposal'), t('Three short steps. You get a tracking number to follow the request.')) }}
+<section class="section"><div class="wrap narrow">
+  <form method="post" class="form steps-form" enctype="multipart/form-data">
+    {{ m.guard() }}
+    <fieldset><legend><span>{{ '1' | digits }}</span> {{ t('About you') }}</legend>
+      <div class="two">
+        {{ m.field('name', t('Name'), v.name, required=true) }}
+        {{ m.field('organisation', t('Organisation'), v.organisation) }}
+        {{ m.field('email', t('Email'), v.email, type='email', required=true) }}
+        {{ m.field('phone', t('Phone'), v.phone) }}
+      </div>
+    </fieldset>
+    <fieldset><legend><span>{{ '2' | digits }}</span> {{ t('What you need') }}</legend>
+      <div class="two">
+        {{ m.area_select('service_area', v.service_area) }}
+        {{ m.field('district', t('Location (district)'), v.district) }}
+      </div>
+      {{ m.field('message', t('Describe the problem and the result you want'), v.message, required=true, rows=5) }}
+    </fieldset>
+    <fieldset><legend><span>{{ '3' | digits }}</span> {{ t('Budget and timing') }}</legend>
+      <div class="two">
+        {{ m.field('budget', t('Budget range (optional)'), v.budget) }}
+        {{ m.field('deadline', t('Deadline for our proposal'), v.deadline, type='date') }}
+      </div>
+      {{ m.cv_field('attachment', t('Terms of reference or other file (PDF or Word, up to 5 MB)')) }}
+    </fieldset>
+    {{ m.consent() }}
+    <button class="btn">{{ t('Submit') }}</button>
+  </form>
+</div></section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Services') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Our services'), t('Advice, design and delivery in three fields we know deeply, with training and full implementation when you need it.'), t('From consultancy to implementation')) }}
+<section class="section"><div class="wrap">
+  <p><a class="btn ghost" href="{{ url_for('finder') }}">{{ t('Find the right service') }}</a></p>
+  {% for key, items in grouped %}
+  <div class="area" id="{{ key }}">
+    <h2>{{ area_label(key) }}</h2>
+    <div class="grid three">{% for s in items %}{{ m.service_card(s) }}{% endfor %}</div>
+  </div>
+  {% endfor %}
+</div></section>
+{% endblock %}

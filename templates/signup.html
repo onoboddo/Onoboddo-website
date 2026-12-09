@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Sign up') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Sign up'), t('Members see more funding calls and can follow their requests and registrations.')) }}
+<section class="section"><div class="wrap tiny">
+  <form method="post" class="form">
+    {{ m.guard() }}
+    {{ m.field('name', t('Name'), v.name, required=true) }}
+    {{ m.field('email', t('Email'), v.email, type='email', required=true) }}
+    {{ m.field('password', t('Password'), '', type='password', required=true, help=t('At least 10 characters.')) }}
+    <button class="btn">{{ t('Sign up') }}</button>
+  </form>
+  <p class="meta">{{ t('Already a member?') }} <a href="{{ url_for('login') }}">{{ t('Sign in') }}</a></p>
+</div></section>
+{% endblock %}

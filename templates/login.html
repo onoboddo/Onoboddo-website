@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Sign in') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Sign in')) }}
+<section class="section"><div class="wrap tiny">
+  <form method="post" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ m.field('email', t('Email'), '', type='email', required=true) }}
+    {{ m.field('password', t('Password'), '', type='password', required=true) }}
+    <button class="btn">{{ t('Sign in') }}</button>
+  </form>
+  <p class="meta">{{ t('No account?') }} <a href="{{ url_for('signup') }}">{{ t('Sign up') }}</a></p>
+</div></section>
+{% endblock %}

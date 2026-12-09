@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Contact') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Contact'), t('Write, call or message us. For a costed offer, use the proposal request.')) }}
+<section class="section"><div class="wrap split">
+  <form method="post" class="form">
+    {{ m.guard() }}
+    <div class="two">
+      {{ m.field('name', t('Name'), v.name, required=true) }}
+      {{ m.field('organisation', t('Organisation'), v.organisation) }}
+      {{ m.field('email', t('Email'), v.email, type='email', required=true) }}
+      {{ m.field('phone', t('Phone'), v.phone) }}
+    </div>
+    <div class="field"><label for="f-kind">{{ t('Subject') }}</label>
+      <select id="f-kind" name="kind"><option value="contact">{{ t('General question') }}</option><option value="partner" {% if request.args.get('kind') == 'partner' %}selected{% endif %}>{{ t('Partnership or funding') }}</option></select></div>
+    {{ m.field('message', t('Message'), v.message, required=true, rows=5) }}
+    <button class="btn">{{ t('Send') }}</button>
+  </form>
+  <aside class="side">
+    <h2>{{ t('Onoboddo') }}</h2>
+    <dl class="facts">
+      {% if settings.phone %}<dt>{{ t('Phone') }}</dt><dd><a href="tel:{{ settings.phone }}">{{ settings.phone | digits }}</a></dd>{% endif %}
+      {% if settings.whatsapp %}<dt>WhatsApp</dt><dd><a href="https://wa.me/{{ settings.whatsapp }}" rel="noopener noreferrer">{{ t('Chat on WhatsApp') }}</a></dd>{% endif %}
+      {% if settings.email %}<dt>{{ t('Email') }}</dt><dd><a href="mailto:{{ settings.email }}">{{ settings.email }}</a></dd>{% endif %}
+      {% if settings.address %}<dt>{{ t('Office') }}</dt><dd>{{ L(settings, 'address') }}</dd>{% endif %}
+      {% if settings.office_hours %}<dt>{{ t('Office hours') }}</dt><dd>{{ L(settings, 'office_hours') }}</dd>{% endif %}
+    </dl>
+    <p><a class="btn ghost" href="{{ url_for('proposal') }}">{{ t('Request a proposal') }}</a></p>
+  </aside>
+</div></section>
+{% endblock %}

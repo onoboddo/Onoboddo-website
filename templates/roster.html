@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Join the expert roster') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Join the expert roster'), t('Register once. We contact roster members first when an assignment matches.')) }}
+<section class="section"><div class="wrap narrow">
+  <form method="post" class="form" enctype="multipart/form-data">
+    {{ m.guard() }}
+    <div class="two">
+      {{ m.field('name', t('Name'), v.name, required=true) }}
+      {{ m.field('email', t('Email'), v.email, type='email', required=true) }}
+      {{ m.field('phone', t('Phone'), v.phone) }}
+      {{ m.field('district', t('Home district'), v.district) }}
+      {{ m.area_select('sector', v.sector, t('Main sector')) }}
+      {{ m.field('years', t('Years of experience'), v.years, type='number') }}
+      {{ m.field('daily_rate', t('Expected daily rate (Tk)'), v.daily_rate, type='number') }}
+    </div>
+    {{ m.field('skills', t('Skills and past assignments'), v.skills, rows=4) }}
+    {{ m.cv_field() }}
+    {{ m.consent() }}
+    <button class="btn">{{ t('Submit') }}</button>
+  </form>
+</div></section>
+{% endblock %}

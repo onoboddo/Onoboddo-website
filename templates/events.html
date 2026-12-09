@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Events') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Events'), t('Seminars, webinars, trainings and field days.')) }}
+<section class="section"><div class="wrap">
+  <ul class="list">
+    {% for e in events %}
+    <li><a href="{{ url_for('event', slug=e.slug) }}"><strong>{{ L(e, 'title') }}</strong></a>
+      <span class="meta">{{ e.date | nice_date }}{% if e.place %} · {{ L(e, 'place') }}{% endif %}{% if e.date and e.date < today %} · {{ t('Past') }}{% endif %}</span>
+      <span>{{ L(e, 'summary') }}</span></li>
+    {% else %}<li>{{ t('No events listed yet.') }}</li>{% endfor %}
+  </ul>
+</div></section>
+{% endblock %}

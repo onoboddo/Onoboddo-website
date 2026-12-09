@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Search') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Search')) }}
+<section class="section"><div class="wrap narrow">
+  <form method="get" class="filters"><label class="grow">{{ t('Search') }}<input name="q" value="{{ term }}" required></label><button class="btn small">{{ t('Search') }}</button></form>
+  {% if term %}
+  <ul class="list">
+    {% for h in hits %}<li><a href="{{ h.url }}"><strong>{{ h.title }}</strong></a><span class="meta">{{ t(h.label) }}</span><span>{{ h.text[:180] }}</span></li>
+    {% else %}<li>{{ t('Nothing found.') }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</div></section>
+{% endblock %}

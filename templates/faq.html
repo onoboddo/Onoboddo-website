@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('FAQ') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('FAQ')) }}
+<section class="section"><div class="wrap narrow">
+  {% for f in faqs %}
+  <details class="faq"><summary>{{ L(f, 'question') }}</summary><p>{{ L(f, 'answer') }}</p></details>
+  {% else %}<p>{{ t('No questions yet.') }}</p>{% endfor %}
+</div></section>
+{% endblock %}

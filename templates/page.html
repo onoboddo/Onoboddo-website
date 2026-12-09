@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ L(page, 'title') }}{% endblock %}
+{% block content %}
+{{ m.hero(L(page, 'title')) }}
+<section class="section"><div class="wrap prose">{{ L(page, 'body') | md }}</div></section>
+{% endblock %}

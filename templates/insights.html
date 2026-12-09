@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Insights') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Insights'), t('Analysis and news from our work.')) }}
+<section class="section"><div class="wrap">
+  <p class="pills">
+    <a class="{{ 'on' if not kind }}" href="{{ url_for('insights') }}">{{ t('All') }}</a>
+    <a class="{{ 'on' if kind == 'insight' }}" href="{{ url_for('insights', kind='insight') }}">{{ t('Insight') }}</a>
+    <a class="{{ 'on' if kind == 'news' }}" href="{{ url_for('insights', kind='news') }}">{{ t('News') }}</a>
+  </p>
+  <div class="grid three">{% for p in posts %}{{ m.post_card(p) }}{% else %}<p>{{ t('Nothing published yet.') }}</p>{% endfor %}</div>
+</div></section>
+{% endblock %}

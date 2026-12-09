@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('About') }}{% endblock %}
+{% block content %}
+{{ m.hero(L(page, 'title') or t('About'), kicker=t('Onoboddo')) }}
+<section class="section"><div class="wrap split">
+  <div class="prose">{{ L(page, 'body') | md }}</div>
+  <img class="cover" src="{{ hero_image }}" alt="" loading="lazy">
+</div></section>
+{% if team %}
+<section class="section alt" id="team"><div class="wrap">
+  <h2>{{ t('Team') }}</h2>
+  <div class="grid three">
+    {% for p in team %}
+    <article class="card person">
+      {% if p.image_id %}<img src="{{ url_for('media', media_id=p.image_id) }}" alt="" loading="lazy">{% else %}<span class="avatar" aria-hidden="true">{{ L(p, 'name')[:1] }}</span>{% endif %}
+      <h3>{{ L(p, 'name') }}</h3>
+      <p class="meta">{{ L(p, 'role_title') }}{% if p.sector %} · {{ area_label(p.sector) }}{% endif %}</p>
+      <p>{{ L(p, 'bio') }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</div></section>
+{% endif %}
+{% endblock %}

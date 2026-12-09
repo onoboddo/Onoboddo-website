@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Funding') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Funding hub'), t('Open funding calls we track, projects seeking support, and the partners we work with.')) }}
+<section class="section"><div class="wrap">
+  <div class="section-head"><h2>{{ t('Funding opportunities') }}</h2>
+    <form class="filters inline" method="get"><label class="sr" for="fs">{{ t('Sector') }}</label>
+      <select id="fs" name="sector" onchange="this.form.submit()"><option value="">{{ t('All') }}</option>{% for k, v in AREAS %}<option value="{{ k }}" {% if sector == k %}selected{% endif %}>{{ area_label(k) }}</option>{% endfor %}</select>
+    </form>
+  </div>
+  <div class="table-wrap"><table class="table stack">
+    <thead><tr><th>{{ t('Call') }}</th><th>{{ t('Donor') }}</th><th>{{ t('Amount') }}</th><th>{{ t('Deadline') }}</th><th></th></tr></thead>
+    <tbody>
+    {% for c in calls %}
+      <tr>
+        <td><strong>{{ L(c, 'title') }}</strong>{% if c.summary %}<br><span class="meta">{{ L(c, 'summary') }}</span>{% endif %}{% if c.visibility != 'public' %} <span class="tag">{{ choice(VISIBILITY, c.visibility) }}</span>{% endif %}</td>
+        <td data-label="{{ t('Donor') }}">{{ L(c, 'donor') }}</td><td data-label="{{ t('Amount') }}">{{ L(c, 'amount') }}</td><td data-label="{{ t('Deadline') }}">{{ c.deadline | nice_date }}</td>
+        <td>{% if c.url %}<a href="{{ c.url }}" rel="noopener noreferrer" target="_blank">{{ t('Open call') }}</a>{% endif %}</td>
+      </tr>
+    {% else %}<tr><td colspan="5">{{ t('No open calls listed right now.') }}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if hidden %}<p class="meta"><a href="{{ url_for('login', next='/funding') }}">{{ t('Sign in') }}</a> · {{ t('Members see {n} more calls.', n=hidden | num) }}</p>{% endif %}
+</div></section>
+
+<section class="section alt" id="campaigns"><div class="wrap">
+  <h2>{{ t('Campaigns') }}</h2>
+  <div class="grid three">
+    {% for c in campaigns %}
+    <a class="card has-img" href="{{ url_for('campaign', slug=c.slug) }}">
+      <img class="thumb" src="{{ cover(c, 'funding') }}" alt="" loading="lazy">
+      <h3>{{ L(c, 'title') }}</h3><p>{{ L(c, 'summary') }}</p>
+      {% set pct = ((c.raised_amount or 0) * 100 // c.goal_amount) if c.goal_amount else 0 %}
+      {{ m.progress(pct) }}
+      <p class="meta">{{ t('{raised} raised of {goal}', raised=(c.raised_amount or 0) | taka, goal=c.goal_amount | taka) }}</p>
+    </a>
+    {% else %}<p>{{ t('No open campaigns at the moment.') }}</p>{% endfor %}
+  </div>
+</div></section>
+
+<section class="section" id="partners"><div class="wrap">
+  <h2>{{ t('Partners and donors') }}</h2>
+  <ul class="partners">{% for p in partners %}<li>{% if p.image_id %}<img src="{{ url_for('media', media_id=p.image_id) }}" alt="">{% endif %}{% if p.url %}<a href="{{ p.url }}" rel="noopener noreferrer">{{ L(p, 'name') }}</a>{% else %}{{ L(p, 'name') }}{% endif %}</li>{% else %}<li>{{ t('To be announced.') }}</li>{% endfor %}</ul>
+  <div class="callout">
+    <h2>{{ t('Partner with Onoboddo') }}</h2>
+    <p>{{ t('Donors, lead firms and organisations forming a consortium can ask for our profile and due-diligence documents.') }}</p>
+    <a class="btn ghost" href="{{ url_for('contact') }}?kind=partner">{{ t('Contact') }}</a>
+  </div>
+</div></section>
+{% endblock %}

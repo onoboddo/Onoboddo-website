@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ code | digits }}{% endblock %}
+{% block content %}
+{{ m.hero(message, kicker=t('Error') ~ ' ' ~ (code | digits)) }}
+<section class="section"><div class="wrap narrow"><p><a class="btn" href="{{ url_for('home') }}">{{ t('Home') }}</a> <a class="btn ghost" href="{{ url_for('search') }}">{{ t('Search') }}</a></p></div></section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('Request received') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('Request received'), t('Thank you. A person will read it and reply to {email}.', email=email)) }}
+<section class="section"><div class="wrap narrow">
+  <p>{{ t('Your tracking number:') }}</p>
+  <p class="big tracking">{{ tracking }}</p>
+  <p>{{ t('Keep this number. You can check the status any time.') }} <a href="{{ url_for('track', no=tracking, email=email) }}">{{ t('Track a request') }}</a></p>
+</div></section>
+{% endblock %}

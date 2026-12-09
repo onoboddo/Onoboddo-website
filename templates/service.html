@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ L(s, 'title') }}{% endblock %}
+{% block desc %}{{ L(s, 'summary') }}{% endblock %}
+{% block content %}
+{{ m.hero(L(s, 'title'), L(s, 'summary'), area_label(s.area)) }}
+<section class="section"><div class="wrap split">
+  <div>
+    <img class="cover" src="{{ cover(s, s.area) }}" alt="">
+    <div class="prose">{{ L(s, 'body') | md }}</div>
+  </div>
+  <aside class="side">
+    <h2>{{ t('Need this service?') }}</h2>
+    <p>{{ t('Tell us the problem, the place and the deadline. We reply with an approach and a cost.') }}</p>
+    <a class="btn" href="{{ url_for('proposal', area=s.area) }}">{{ t('Request a proposal') }}</a>
+  </aside>
+</div></section>
+{% if related %}
+<section class="section alt"><div class="wrap">
+  <h2>{{ t('Related projects') }}</h2>
+  <div class="grid three">{% for p in related %}{{ m.project_card(p) }}{% endfor %}</div>
+</div></section>
+{% endif %}
+{% endblock %}

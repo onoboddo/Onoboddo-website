@@ -1,0 +1,26 @@
+{% extends 'admin/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="a-cards">
+  {% for table, label, n in cards %}<a class="a-card" href="{{ url_for('admin.rows', table=table) }}"><strong>{{ n }}</strong><span>{{ label }}</span></a>{% endfor %}
+</div>
+<div class="a-cols">
+  {% if recent %}
+  <section><h2>Latest enquiries</h2>
+    <table class="table"><thead><tr><th>No.</th><th>From</th><th>Status</th></tr></thead><tbody>
+    {% for e in recent %}<tr><td><a href="{{ url_for('admin.edit', table='enquiries', row_id=e.id) }}">{{ e.tracking }}</a></td><td>{{ e.name }}{% if e.organisation %}, {{ e.organisation }}{% endif %}</td><td><span class="tag">{{ choice(ENQUIRY_STATUS, e.status) }}</span></td></tr>{% endfor %}
+    </tbody></table></section>
+  {% endif %}
+  {% if soon %}
+  <section><h2>Funding deadlines ahead</h2>
+    <table class="table"><thead><tr><th>Call</th><th>Donor</th><th>Deadline</th></tr></thead><tbody>
+    {% for c in soon %}<tr><td><a href="{{ url_for('admin.edit', table='funding_calls', row_id=c.id) }}">{{ c.title }}</a></td><td>{{ c.donor }}</td><td>{{ c.deadline | nice_date }}</td></tr>{% endfor %}
+    </tbody></table></section>
+  {% endif %}
+  {% if waiting %}
+  <section><h2>Waiting for approval</h2>
+    <ul class="list">{% for table, label, n in waiting %}<li><a href="{{ url_for('admin.rows', table=table) }}">{{ label }}</a><span class="meta">{{ n }} unpublished</span></li>{% endfor %}</ul></section>
+  {% endif %}
+</div>
+{% endblock %}

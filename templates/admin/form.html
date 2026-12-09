@@ -1,0 +1,67 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ spec.label }}{% endblock %}
+{% block content %}
+<div class="a-head"><h1>{{ 'Edit' if row_id else 'Add' }}: {{ spec.label }}</h1><a href="{{ url_for('admin.rows', table=table) }}">Back to list</a></div>
+<form method="post" class="form a-form" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% if table == 'media' and row_id %}<div class="field wide"><img class="a-preview" src="{{ url_for('media', media_id=row_id) }}" alt=""></div>{% endif %}
+  {% for f in spec.fields if f.kind != 'blob' %}
+    {% set v = row.get(f.name) %}
+    <div class="field {{ 'wide' if f.kind in ('long', 'md') }}">
+      {% if f.kind == 'bool' %}
+        <label class="check"><input type="checkbox" name="{{ f.name }}" value="1" {% if v %}checked{% endif %} {% if f.name == 'published' and not can_publish %}disabled{% endif %}> {{ f.label }}</label>
+        {% if f.name == 'published' and not can_publish %}<small>Only an admin can publish. Save your draft and ask for approval.</small>{% endif %}
+      {% else %}
+        <label for="a-{{ f.name }}">{{ f.label }}{% if f.required %} <span class="req">*</span>{% endif %}</label>
+        {% if f.kind in ('long', 'md') %}
+          <textarea id="a-{{ f.name }}" name="{{ f.name }}" rows="{{ 10 if f.kind == 'md' else 4 }}">{{ v or '' }}</textarea>
+        {% elif f.kind == 'choice' %}
+          <select id="a-{{ f.name }}" name="{{ f.name }}"><option value="">Select</option>{% for key, label in f.choices %}<option value="{{ key }}" {% if v == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        {% elif f.kind.startswith('fk:') %}
+          <select id="a-{{ f.name }}" name="{{ f.name }}"><option value="">Select</option>{% for key, label in options[f.name] %}<option value="{{ key }}" {% if v == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        {% elif f.kind == 'file' %}
+          {% if v %}<a href="{{ url_for('admin.download', name=v) }}">Download current file</a>{% else %}<span class="meta">No file yet</span>{% endif %}
+          <input id="a-{{ f.name }}" name="{{ f.name }}" type="file" accept=".pdf,.doc,.docx">
+        {% elif f.kind == 'image' %}
+          {% if v %}<img class="a-preview" src="{{ url_for('media', media_id=v) }}" alt="">
+            <label class="check"><input type="checkbox" name="{{ f.name }}__remove" value="1"> Remove this image</label>{% endif %}
+          <input id="a-{{ f.name }}" name="{{ f.name }}" type="file" accept=".jpg,.jpeg,.png,.webp,.gif">
+        {% elif f.kind == 'password' %}
+          <input id="a-{{ f.name }}" name="{{ f.name }}" type="password" autocomplete="new-password">
+        {% else %}
+          <input id="a-{{ f.name }}" name="{{ f.name }}" value="{{ v if v is not none else '' }}"
+            type="{{ {'int': 'number', 'float': 'number', 'date': 'date', 'email': 'email', 'url': 'url'}.get(f.kind, 'text') }}" {% if f.kind == 'float' %}step="any"{% endif %}>
+        {% endif %}
+        {% if f.help %}<small>{{ f.help }}</small>{% endif %}
+      {% endif %}
+    </div>
+  {% endfor %}
+  {% if table == 'funding_calls' %}
+  <div class="field wide ai-box">
+    <label for="ai-text">AI summary helper: paste the full call text</label>
+    <textarea id="ai-text" rows="5"></textarea>
+    <button type="button" class="btn ghost small" id="ai-run">Draft summary with AI</button>
+    <small id="ai-msg">The draft goes into the Summary field. Read and correct it before saving.</small>
+  </div>
+  {% endif %}
+  {% if not spec.readonly %}<div class="field wide"><button class="btn">Save</button></div>{% endif %}
+</form>
+{% endblock %}
+{% block scripts %}
+{% if table == 'funding_calls' %}
+<script>
+document.getElementById('ai-run').addEventListener('click', function () {
+  var msg = document.getElementById('ai-msg');
+  var body = new URLSearchParams({ text: document.getElementById('ai-text').value, _csrf: document.querySelector('meta[name=csrf-token]').content });
+  msg.textContent = 'Working...';
+  fetch('{{ url_for("admin.ai_summarise") }}', { method: 'POST', body: body })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.summary) { document.getElementById('a-summary').value = d.summary; msg.textContent = 'Draft added to Summary. Check it before saving.'; }
+      else { msg.textContent = d.error || 'No summary returned.'; }
+    })
+    .catch(function () { msg.textContent = 'Could not reach the server.'; });
+});
+</script>
+{% endif %}
+{% endblock %}

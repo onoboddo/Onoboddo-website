@@ -1,0 +1,78 @@
+{% macro field(name, label, value='', type='text', required=false, help='', rows=0) %}
+<div class="field">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  {% if rows %}
+    <textarea id="f-{{ name }}" name="{{ name }}" rows="{{ rows }}" {% if required %}required{% endif %}>{{ value or '' }}</textarea>
+  {% else %}
+    <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value or '' }}" {% if required %}required{% endif %}>
+  {% endif %}
+  {% if help %}<small>{{ help }}</small>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro area_select(name, value='', label='') %}
+<div class="field">
+  <label for="f-{{ name }}">{{ label or t('Service area') }}</label>
+  <select id="f-{{ name }}" name="{{ name }}">
+    <option value="">{{ t('All') }}</option>
+    {% for key, text in AREAS %}<option value="{{ key }}" {% if value == key %}selected{% endif %}>{{ area_label(key) }}</option>{% endfor %}
+  </select>
+</div>
+{% endmacro %}
+
+{% macro guard() %}
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+{% endmacro %}
+
+{% macro consent() %}
+<label class="check"><input type="checkbox" name="consent" value="1" required>
+<span>{{ t('I agree that Onoboddo may store these details to respond to me, as described in the privacy policy.') }}
+<a href="{{ url_for('page', slug='privacy') }}">{{ t('Privacy') }}</a></span></label>
+{% endmacro %}
+
+{% macro cv_field(name='cv', label='') %}
+<div class="field"><label for="f-{{ name }}">{{ label or t('CV (PDF or Word, up to 5 MB)') }}</label><input id="f-{{ name }}" type="file" name="{{ name }}" accept=".pdf,.doc,.docx"></div>
+{% endmacro %}
+
+{% macro progress(value) %}
+<div class="bar-outer" role="img" aria-label="{{ t('Progress') }} {{ value | num }}%"><div class="bar-inner" style="width: {{ [value or 0, 100] | min }}%"></div></div>
+{% endmacro %}
+
+{% macro project_card(p) %}
+<a class="card has-img" href="{{ url_for('project', slug=p.slug) }}">
+  <img class="thumb" src="{{ cover(p, p.sector) }}" alt="" loading="lazy">
+  <span class="tag {{ p.status }}">{{ choice(PROJECT_STATUS, p.status) }}</span>
+  <h3>{{ L(p, 'title') }}</h3>
+  <p>{{ L(p, 'summary') }}</p>
+  <p class="meta">{{ area_label(p.sector) }}{% if p.district %} · {{ L(p, 'district') }}{% endif %} · {{ choice(PROJECT_TYPES, p.type) }}</p>
+  {% if p.progress is not none %}{{ progress(p.progress) }}{% endif %}
+</a>
+{% endmacro %}
+
+{% macro service_card(s) %}
+<a class="card has-img" href="{{ url_for('service', slug=s.slug) }}">
+  <img class="thumb" src="{{ cover(s, s.area) }}" alt="" loading="lazy">
+  <p class="meta">{{ area_label(s.area) }}</p>
+  <h3>{{ L(s, 'title') }}</h3>
+  <p>{{ L(s, 'summary') }}</p>
+  <span class="more">{{ t('Read more') }}</span>
+</a>
+{% endmacro %}
+
+{% macro post_card(p) %}
+<a class="card has-img" href="{{ url_for('post', slug=p.slug) }}">
+  <img class="thumb" src="{{ cover(p, 'insight') }}" alt="" loading="lazy">
+  <p class="meta">{{ choice(POST_KINDS, p.kind) }} · {{ p.published_at | nice_date }}</p>
+  <h3>{{ L(p, 'title') }}</h3>
+  <p>{{ L(p, 'summary') }}</p>
+</a>
+{% endmacro %}
+
+{% macro hero(title, lead='', kicker='') %}
+<section class="page-hero"><div class="wrap">
+  {% if kicker %}<p class="kicker">{{ kicker }}</p>{% endif %}
+  <h1>{{ title }}</h1>
+  {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+</div></section>
+{% endmacro %}

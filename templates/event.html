@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ L(e, 'title') }}{% endblock %}
+{% block content %}
+{{ m.hero(L(e, 'title'), L(e, 'summary'), (e.date | nice_date) ~ (' · ' ~ L(e, 'place') if e.place else '')) }}
+<section class="section"><div class="wrap split">
+  <div>
+    {% if e.image_id %}<img class="cover" src="{{ url_for('media', media_id=e.image_id) }}" alt="">{% endif %}
+    <div class="prose">{{ L(e, 'body') | md }}</div>
+  </div>
+  <aside class="side">
+    {% if e.date and e.date < today %}
+      <p>{{ t('This event has passed.') }}</p>
+    {% else %}
+    <h2>{{ t('Register') }}</h2>
+    <form method="post" class="form">
+      {{ m.guard() }}
+      {{ m.field('name', t('Name'), v.name, required=true) }}
+      {{ m.field('email', t('Email'), v.email, type='email', required=true) }}
+      {{ m.field('phone', t('Phone'), v.phone) }}
+      {{ m.field('organisation', t('Organisation'), v.organisation) }}
+      <button class="btn">{{ t('Submit') }}</button>
+    </form>
+    {% endif %}
+  </aside>
+</div></section>
+{% endblock %}

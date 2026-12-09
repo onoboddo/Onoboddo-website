@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ L(pub, 'title') }}{% endblock %}
+{% block content %}
+{{ m.hero(L(pub, 'title'), kicker=choice(PUB_KINDS, pub.kind or 'report')) }}
+<section class="section"><div class="wrap narrow">
+  <p class="meta">{{ L(pub, 'authors') }}{% if pub.year %} · {{ pub.year | digits }}{% endif %} · {{ area_label(pub.theme) }}</p>
+  <p>{{ L(pub, 'abstract') }}</p>
+  {% if pub.file_url %}<p><a class="btn" href="{{ url_for('publication_download', slug=pub.slug) }}">{{ t('Download') }}</a> <span class="meta">{{ (pub.downloads or 0) | num }} {{ t('downloads') }}</span></p>{% endif %}
+  <h2>{{ t('Cite this') }}</h2>
+  <p class="cite">{{ L(pub, 'authors') or t('Onoboddo') }} ({{ (pub.year or '') | digits }}). {{ L(pub, 'title') }}. {{ t('Onoboddo') }}, {{ t('Dhaka') }}.</p>
+</div></section>
+{% endblock %}

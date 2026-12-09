@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Admin{% endblock %} | Onoboddo admin</title>
+<meta name="robots" content="noindex">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin">
+<aside class="a-side">
+  <a class="brand light" href="{{ url_for('admin.dashboard') }}"><span class="mark" aria-hidden="true"></span>Onoboddo</a>
+  <label class="a-menu-btn"><input type="checkbox" class="a-toggle"> Menu</label>
+  <nav aria-label="Admin">
+    <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+    {% for group, items in admin_menu.items() %}
+      <h2>{{ group }}</h2>
+      {% for name, label in items %}<a href="{{ url_for('admin.rows', table=name) }}" {% if table is defined and table == name %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    {% endfor %}
+  </nav>
+  <div class="a-user">
+    <p>{{ user.name or user.email }}<br><small>{{ user.role | replace('_', ' ') }}</small></p>
+    <a href="{{ url_for('home') }}">View site</a>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button>Sign out</button></form>
+  </div>
+</aside>
+<main class="a-main">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<p class="flash {{ cat }}" role="status">{{ msg }}</p>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

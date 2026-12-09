@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ t('My account') }}{% endblock %}
+{% block content %}
+{{ m.hero(t('My account'), user.name ~ ' · ' ~ user.email) }}
+<section class="section"><div class="wrap">
+  <div class="grid two-col">
+    <div class="card flat"><h2>{{ t('My requests') }}</h2>
+      <ul class="list">{% for e in enquiries %}<li><strong>{{ e.tracking }}</strong><span class="meta">{{ e.created_at | nice_date }} · {{ choice(ENQUIRY_STATUS, e.status) }}</span><span>{{ (e.message or '')[:120] }}</span></li>{% else %}<li>{{ t('No requests yet.') }} <a href="{{ url_for('proposal') }}">{{ t('Request a proposal') }}</a></li>{% endfor %}</ul></div>
+    <div class="card flat"><h2>{{ t('Expert roster') }}</h2>
+      {% if expert %}<p>{{ t('Profile status') }}: <span class="tag">{{ choice(EXPERT_STATUS, expert.status) }}</span></p><p class="meta">{{ area_label(expert.sector) }} · {{ expert.district }}</p>
+      {% else %}<p>{{ t('You are not on the roster.') }} <a href="{{ url_for('roster') }}">{{ t('Join the expert roster') }}</a></p>{% endif %}</div>
+    <div class="card flat"><h2>{{ t('My events') }}</h2>
+      <ul class="list">{% for r in registrations %}<li><a href="{{ url_for('event', slug=r.slug) }}">{{ L(r, 'title') }}</a><span class="meta">{{ r.date | nice_date }}</span></li>{% else %}<li>{{ t('No registrations.') }}</li>{% endfor %}</ul></div>
+    <div class="card flat"><h2>{{ t('My pledges') }}</h2>
+      <ul class="list">{% for p in pledges %}<li><a href="{{ url_for('campaign', slug=p.slug) }}">{{ L(p, 'title') }}</a><span class="meta">{{ p.amount | taka }}</span></li>{% else %}<li>{{ t('No pledges.') }}</li>{% endfor %}</ul></div>
+  </div>
+  <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost">{{ t('Sign out') }}</button></form>
+</div></section>
+{% endblock %}

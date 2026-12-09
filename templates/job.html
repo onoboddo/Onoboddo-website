@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% import '_m.html' as m with context %}
+{% block title %}{{ L(j, 'title') }}{% endblock %}
+{% block content %}
+{{ m.hero(L(j, 'title'), kicker=choice(JOB_KINDS, j.kind or 'job')) }}
+<section class="section"><div class="wrap split">
+  <div class="prose">{{ L(j, 'body') | md }}</div>
+  <aside class="side">
+    {% if j.deadline and j.deadline < today %}
+      <p>{{ t('Applications are closed.') }} {{ j.deadline | nice_date }}</p>
+    {% else %}
+    <h2>{{ t('Apply') }}</h2>
+    {% if j.deadline %}<p class="meta">{{ t('Deadline') }}: {{ j.deadline | nice_date }}</p>{% endif %}
+    <form method="post" class="form" enctype="multipart/form-data">
+      {{ m.guard() }}
+      {{ m.field('name', t('Name'), v.name, required=true) }}
+      {{ m.field('email', t('Email'), v.email, type='email', required=true) }}
+      {{ m.field('phone', t('Phone'), v.phone) }}
+      {{ m.field('cover', t('Cover note'), v.cover, rows=4) }}
+      {{ m.cv_field() }}
+      <button class="btn">{{ t('Submit') }}</button>
+    </form>
+    {% endif %}
+  </aside>
+</div></section>
+{% endblock %}
